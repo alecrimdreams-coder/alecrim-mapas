@@ -8,6 +8,7 @@
 <title>Chácara Manacá – mapa interativo · Alecrim Dreams</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 /* VOICE: planta de agrimensura – sóbria, precisa, técnica
    IDEA: prancha de levantamento com quadro de legenda à margem
@@ -47,20 +48,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 .leaflet-control-layers{background:var(--card);padding:8px 12px;box-shadow:0 1px 4px rgba(0,0,0,.3);font-size:16px}.leaflet-control-layers-toggle{display:none}.leaflet-control-layers label{display:flex;gap:8px;align-items:center;min-height:32px;cursor:pointer}.leaflet-control-layers-separator{display:none}.leaflet-control-attribution{display:block!important;background:rgba(237,236,234,.85);font-size:11px;padding:0 6px}.leaflet-control-attribution a{color:#2a2a2a}
 .coord{position:absolute;right:10px;bottom:30px;z-index:500;background:rgba(15,17,21,.78);color:#f1efe9;font-size:13px;padding:6px 10px;border-radius:5px;font-variant-numeric:tabular-nums;pointer-events:none;white-space:nowrap}
 .toggle{display:none}
-/* --- núcleo do Leaflet --- */
-.leaflet-pane,.leaflet-tile,.leaflet-marker-icon,.leaflet-marker-shadow,.leaflet-tile-container,.leaflet-pane>svg,.leaflet-pane>canvas,.leaflet-zoom-box,.leaflet-image-layer,.leaflet-layer{position:absolute;left:0;top:0}
-.leaflet-container{overflow:hidden;-webkit-tap-highlight-color:transparent;font:inherit;outline:0;touch-action:none}
-.leaflet-container img.leaflet-image-layer{max-width:none!important;max-height:none!important}
-.leaflet-pane{z-index:400}.leaflet-overlay-pane{z-index:400}.leaflet-shadow-pane{z-index:500}.leaflet-marker-pane{z-index:600}.leaflet-tooltip-pane{z-index:650}.leaflet-popup-pane{z-index:700}
-.leaflet-pane>svg path{pointer-events:visiblePainted}.leaflet-interactive{cursor:pointer}
-.leaflet-zoom-animated{transform-origin:0 0}
-.leaflet-zoom-anim .leaflet-zoom-animated{transition:transform .25s cubic-bezier(0,0,.25,1)}
-.leaflet-pan-anim .leaflet-tile,.leaflet-zoom-anim .leaflet-tile{transition:none}
-.leaflet-grab{cursor:grab}.leaflet-dragging .leaflet-grab{cursor:move}
-.leaflet-control{position:relative;z-index:800;pointer-events:auto;float:left;clear:both}
-.leaflet-top,.leaflet-bottom{position:absolute;z-index:1000;pointer-events:none}
-.leaflet-top{top:0}.leaflet-right{right:0}.leaflet-bottom{bottom:0}.leaflet-left{left:0}
-.leaflet-right .leaflet-control{float:right;margin-right:10px}.leaflet-top .leaflet-control{margin-top:10px}.leaflet-bottom .leaflet-control{margin-bottom:10px}.leaflet-left .leaflet-control{margin-left:10px}
+.leaflet-container{font:inherit;background:#cfc9be}
 .leaflet-bar{border-radius:6px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.35)}
 .leaflet-bar a{display:block;width:44px;height:44px;line-height:44px;text-align:center;background:#fffdf8;color:#16181d;text-decoration:none;font-size:22px;border-bottom:1px solid #d9d5ca}
 .leaflet-bar a:last-child{border-bottom:0}.leaflet-bar a.leaflet-disabled{color:#aaa}
