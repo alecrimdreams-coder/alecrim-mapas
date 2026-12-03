@@ -3,7 +3,7 @@
 Site estático (HTML + Leaflet), pronto para o GitHub Pages.
 
 - `index.html` – página inicial (capa, mapas interativos, todos os mapas, contato)
-- `marilha.html` – mapa interativo da Chácara Manacá / Ilumina (Leaflet)
+- `manaca.html` – mapa interativo da Chácara Manacá / Ilumina (Leaflet)
 - `assets/` – imagens (marca, capa, mapas, foto de drone reprojetada)
 - `dados/` – camadas em GeoJSON (WGS84) e limites da foto de drone
 
