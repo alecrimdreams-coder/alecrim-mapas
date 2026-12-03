@@ -99,10 +99,19 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
    </div>
   </div>
   <div class="sec">
-   <div class="btns"><button id="fit">Enquadrar propriedade</button><button id="dfz">Ver foto inteira</button></div>
+   <h2>Uso do solo · área atual</h2>
+   <div class="facts">
+    <div><strong>6.564,6 m²</strong><span>APP da Nascente (raio de 50 m)</span></div>
+    <div><strong>1.324,1 m²</strong><span>APP do Rio (faixa de 30 m)</span></div>
+    <div><strong>2.104,0 m²</strong><span>Área Livre</span></div>
+    <div><strong>9.992,6 m²</strong><span>terreno (localização real)</span></div>
+   </div>
   </div>
   <div class="sec">
-   <p class="note">Estudo preliminar, sem valor de levantamento oficial. A localização real foi obtida pelo encaixe do memorial sobre o polígono de referência; confirme as divisas em campo. Imagem: DJI Mini 3 Pro, 20/11/2026, ~259 m, ~10 cm/pixel. Elaboração: Francisco Herzog.</p>
+   <div class="btns"><button id="vdoc">Ver documentos</button><button id="vuso">Ver uso do solo</button><button id="fit">Enquadrar propriedade</button><button id="dfz">Ver foto inteira</button></div>
+  </div>
+  <div class="sec">
+   <p class="note">APPs conforme a Lei 12.651/2012 (nascente: 50 m; curso d'água com menos de 10 m: 30 m). Estudo preliminar, sem valor de levantamento oficial. A localização real foi obtida pelo encaixe do memorial sobre o polígono de referência; confirme as divisas em campo. Imagem: DJI Mini 3 Pro, 20/11/2026, ~259 m, ~10 cm/pixel. Elaboração: Francisco Herzog.</p>
   </div>
  </aside>
  <div class="mapwrap"><div id="map" role="application" aria-label="Mapa da propriedade"></div><div class="coord" id="xy">Passe o cursor sobre o mapa</div></div>
@@ -141,13 +150,19 @@ const defs=[
  {id:'Ilumina_poligono',title:'Chácara Ilumina',sub:'tabela de coordenadas · 11.484 m²',sw:'transparent;outline:3px dashed #00ffff',on:true,style:{color:'#00ffff',weight:3,dashArray:'9 6',fill:true,fillOpacity:0}},
  {id:'sobreposicao_Manaca_Ilumina',title:'Sobreposição memorial × Ilumina',sub:'6.201 m²',sw:'rgba(255,0,255,.5);outline:2px solid #ff00ff',on:true,style:{color:'#ff00ff',weight:2,fillColor:'#ff00ff',fillOpacity:.35},extra:'Área onde as coordenadas do memorial invadem a Ilumina – provável erro de georreferenciamento do memorial.'},
  {id:'Manaca_marcos',title:'Marcos M01–M14',sub:'memorial (7 lidos, 7 calculados)',sw:'#e31a1c;border-radius:50%;width:14px;height:14px;margin:0 4px',on:false,pt:'#e31a1c'},
- {id:'Ilumina_vertices',title:'Vértices V01–V11',sub:'tabela da Ilumina',sw:'#00ffff;border-radius:50%;width:14px;height:14px;margin:0 4px',on:false,pt:'#00b8c4'}
+ {id:'Ilumina_vertices',title:'Vértices V01–V11',sub:'tabela da Ilumina',sw:'#00ffff;border-radius:50%;width:14px;height:14px;margin:0 4px',on:false,pt:'#00b8c4'},
+ {id:'u_app_nascente',k:'app_nascente',grp:'uso',title:'APP da Nascente',sub:'raio de 50 m · 6.564,6 m²',sw:'rgba(235,240,120,.7);outline:2px solid #c9c227',on:false,style:{color:'#c9c227',weight:1.5,fillColor:'#ebf078',fillOpacity:.5},extra:'Área de preservação permanente no entorno da nascente: raio de 50 m (Lei 12.651/2012, art. 4º, IV), recortado pelo terreno.'},
+ {id:'u_app_rio',k:'app_rio',grp:'uso',title:'APP do Rio',sub:'faixa de 30 m · 1.324,1 m²',sw:'rgba(120,180,230,.7);outline:2px solid #4a90c8',on:false,style:{color:'#4a90c8',weight:1.5,fillColor:'#78b4e6',fillOpacity:.5},extra:"Faixa de 30 m ao longo do curso d'água (Lei 12.651/2012, art. 4º, I, a), sem a parte que já é APP da nascente."},
+ {id:'u_area_livre',k:'area_livre',grp:'uso',title:'Área Livre',sub:'2.104,0 m²',sw:'rgba(240,150,170,.7);outline:2px solid #d46a85',on:false,style:{color:'#d46a85',weight:1.5,fillColor:'#f096aa',fillOpacity:.45},extra:'Parte do terreno fora das áreas de preservação permanente.'},
+ {id:'u_rio',k:'rio',grp:'uso',title:"Curso d'água",sub:'traçado de campo',sw:'transparent;border-top:3px dashed #1f78b4;height:0;margin-top:8px',on:false,style:{color:'#1f78b4',weight:3,dashArray:'8 6'}},
+ {id:'u_nascente',k:'nascente',grp:'uso',title:'Nascente principal',sub:'ponto de campo',sw:'#3f6fb5;border-radius:50%;width:14px;height:14px;margin:0 4px',on:false,pt:'#3f6fb5'}
 ];
 const layers={};
 const box=document.getElementById('layers');
-box.innerHTML=defs.map(d=>`<label class="lay" for="c-${d.id}"><input type="checkbox" id="c-${d.id}" ${d.on?'checked':''}><span class="sw" style="background:${d.sw}"></span><span><b>${d.title}</b><small>${d.sub}</small></span></label>${d.img?'<div class="op"><span>Opacidade</span><input type="range" id="opac" min="0" max="100" value="100" aria-label="Opacidade da foto"></div>':''}`).join('');
+box.innerHTML=defs.map((d,i)=>(d.grp&&!(defs[i-1]||{}).grp?'<h2 style="margin:18px 0 6px">Uso do solo · área atual</h2>':'')+`<label class="lay" for="c-${d.id}"><input type="checkbox" id="c-${d.id}" ${d.on?'checked':''}><span class="sw" style="background:${d.sw}"></span><span><b>${d.title}</b><small>${d.sub}</small></span></label>${d.img?'<div class="op"><span>Opacidade</span><input type="range" id="opac" min="0" max="100" value="100" aria-label="Opacidade da foto"></div>':''}`).join('');
 
-Promise.all([fetch('dados/camadas.json').then(r=>r.json()),fetch('dados/drone_bounds.json').then(r=>r.json())]).then(([data,b])=>{
+Promise.all([fetch('dados/camadas.json').then(r=>r.json()),fetch('dados/drone_bounds.json').then(r=>r.json()),fetch('dados/uso_solo.json').then(r=>r.json())]).then(([data,b,uso])=>{
+ for(const d of defs)if(d.k)data[d.id]=uso[d.k];
  const ib=L.latLngBounds([b.s,b.w],[b.n,b.e]);
  for(const d of defs){
   let lyr;
@@ -161,11 +176,15 @@ Promise.all([fetch('dados/camadas.json').then(r=>r.json()),fetch('dados/drone_bo
  document.getElementById('opac').addEventListener('input',e=>layers.foto.setOpacity(e.target.value/100));
  const prop=L.featureGroup([layers.Manaca_poligono,layers.Ilumina_poligono,layers.Manaca_ajustado]).getBounds();
  const fit=()=>map.fitBounds(prop,{padding:[30,30]});
- fit();
+ fit(); if(location.hash==='#uso')document.getElementById('vuso').click();
  document.getElementById('fit').addEventListener('click',fit);
  document.getElementById('dfz').addEventListener('click',()=>map.fitBounds(ib));
 }).catch(()=>{xy.textContent='Não foi possível carregar as camadas.'});
-function order(){for(const id of ['Manaca_ajustado','Ilumina_poligono','Manaca_poligono','sobreposicao_Manaca_Ilumina'])if(layers[id]&&map.hasLayer(layers[id]))layers[id].bringToFront()}
+function setOn(id,on){const c=document.getElementById('c-'+id);if(c&&c.checked!==on){c.checked=on;c.dispatchEvent(new Event('change'))}}
+const DOC=['Manaca_poligono','Ilumina_poligono','sobreposicao_Manaca_Ilumina'],USO=['u_app_nascente','u_app_rio','u_area_livre','u_rio','u_nascente'];
+document.getElementById('vuso').addEventListener('click',()=>{DOC.forEach(i=>setOn(i,false));USO.forEach(i=>setOn(i,true));setOn('Manaca_ajustado',true);layers.Manaca_ajustado&&layers.Manaca_ajustado.setStyle({fillOpacity:0})});
+document.getElementById('vdoc').addEventListener('click',()=>{USO.forEach(i=>setOn(i,false));DOC.forEach(i=>setOn(i,true));setOn('Manaca_ajustado',true);layers.Manaca_ajustado&&layers.Manaca_ajustado.setStyle({fillOpacity:.28})});
+function order(){for(const id of ['u_area_livre','u_app_rio','u_app_nascente','Manaca_ajustado','Ilumina_poligono','Manaca_poligono','sobreposicao_Manaca_Ilumina','u_rio','u_nascente'])if(layers[id]&&map.hasLayer(layers[id]))layers[id].bringToFront()}
 }
 </script>
 </body>
