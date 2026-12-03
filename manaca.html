@@ -161,7 +161,7 @@ const layers={};
 const box=document.getElementById('layers');
 box.innerHTML=defs.map((d,i)=>(d.grp&&!(defs[i-1]||{}).grp?'<h2 style="margin:18px 0 6px">Uso do solo · área atual</h2>':'')+`<label class="lay" for="c-${d.id}"><input type="checkbox" id="c-${d.id}" ${d.on?'checked':''}><span class="sw" style="background:${d.sw}"></span><span><b>${d.title}</b><small>${d.sub}</small></span></label>${d.img?'<div class="op"><span>Opacidade</span><input type="range" id="opac" min="0" max="100" value="100" aria-label="Opacidade da foto"></div>':''}`).join('');
 
-Promise.all([fetch('dados/camadas.json').then(r=>r.json()),fetch('dados/drone_bounds.json').then(r=>r.json()),fetch('dados/uso_solo.json').then(r=>r.json())]).then(([data,b,uso])=>{
+Promise.all([fetch('dados/camadas.json?v=3').then(r=>r.json()),fetch('dados/drone_bounds.json?v=3').then(r=>r.json()),fetch('dados/uso_solo.json?v=3').then(r=>r.json())]).then(([data,b,uso])=>{
  for(const d of defs)if(d.k)data[d.id]=uso[d.k];
  const ib=L.latLngBounds([b.s,b.w],[b.n,b.e]);
  for(const d of defs){
