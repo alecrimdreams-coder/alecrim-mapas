@@ -148,7 +148,7 @@ const defs=[
  {id:'Manaca_ajustado',title:'Localização real da Manacá',sub:'memorial ajustado · 9.992,6 m²',sw:'rgba(255,221,0,.45);outline:2px solid #ffdd00',on:true,style:{color:'#ffdd00',weight:3,fillColor:'#ffdd00',fillOpacity:.28},extra:'Polígono do memorial movido 73,7 m e girado 2,3° para coincidir com a área ocupada.'},
  {id:'Manaca_poligono',title:'Manacá – coordenadas do memorial',sub:'Memorial Descritivo, 1998',sw:'transparent;outline:3px solid #e31a1c',on:true,style:{color:'#e31a1c',weight:3,fill:true,fillOpacity:0}},
  {id:'Ilumina_poligono',title:'Propriedade Ilumina',sub:'tabela de coordenadas · 11.484 m²',sw:'transparent;outline:3px dashed #00ffff',on:true,style:{color:'#00ffff',weight:3,dashArray:'9 6',fill:true,fillOpacity:0}},
- {id:'sobreposicao_Manaca_Ilumina',title:'Sobreposição memorial × Ilumina',sub:'6.201 m²',sw:'rgba(255,0,255,.5);outline:2px solid #ff00ff',on:true,style:{color:'#ff00ff',weight:2,fillColor:'#ff00ff',fillOpacity:.35},extra:'Área onde as coordenadas do memorial invadem a Ilumina – provável erro de georreferenciamento do memorial.'},
+ {id:'sobreposicao_Manaca_Ilumina',title:'Sobreposição memorial × Ilumina',sub:'6.201 m²',sw:'repeating-linear-gradient(135deg,#ff00ff 0 2px,rgba(255,0,255,.22) 2px 6px);outline:2px solid #ff00ff',on:true,hatch:true,style:{color:'#ff00ff',weight:2,fillColor:'#ff00ff',fillOpacity:1},extra:'Área onde as coordenadas do memorial invadem a Ilumina – provável erro de georreferenciamento do memorial.'},
  {id:'Manaca_marcos',title:'Marcos M01–M14',sub:'memorial (7 lidos, 7 calculados)',sw:'#e31a1c;border-radius:50%;width:14px;height:14px;margin:0 4px',on:false,pt:'#e31a1c'},
  {id:'Ilumina_vertices',title:'Vértices V01–V11',sub:'tabela da Ilumina',sw:'#00ffff;border-radius:50%;width:14px;height:14px;margin:0 4px',on:false,pt:'#00b8c4'},
  {id:'u_app_nascente',k:'app_nascente',grp:'uso',title:'APP da Nascente',sub:'raio de 50 m · 6.564,6 m²',sw:'rgba(235,240,120,.7);outline:2px solid #c9c227',on:false,style:{color:'#c9c227',weight:1.5,fillColor:'#ebf078',fillOpacity:.5},extra:'Área de preservação permanente no entorno da nascente: raio de 50 m (Lei 12.651/2012, art. 4º, IV), recortado pelo terreno.'},
@@ -169,6 +169,14 @@ Promise.all([fetch('dados/camadas.json?v=3').then(r=>r.json()),fetch('dados/dron
   if(d.img) lyr=L.imageOverlay('assets/drone_0899.webp',ib,{interactive:false,pane:'foto'});
   else if(d.pt) lyr=L.geoJSON(data[d.id],{pointToLayer:(f,ll)=>L.circleMarker(ll,{radius:6,color:'#fff',weight:2,fillColor:d.pt,fillOpacity:1}).bindTooltip(esc(f.properties.nome),{permanent:true,direction:'right',offset:[8,0]}),onEachFeature:(f,l)=>l.bindPopup(popup(f.properties.nome,f.properties))});
   else lyr=L.geoJSON(data[d.id],{style:d.style,onEachFeature:(f,l)=>l.bindPopup(popup(d.title,f.properties,d.extra))});
+  if(d.hatch){const h=()=>setTimeout(()=>lyr.eachLayer(l=>{const pth=l._path;if(!pth)return;const svg=pth.ownerSVGElement;
+   if(svg&&!svg.querySelector('#hachura')){const NS='http://www.w3.org/2000/svg';let defs=svg.querySelector('defs');if(!defs){defs=document.createElementNS(NS,'defs');svg.insertBefore(defs,svg.firstChild)}
+    const pt=document.createElementNS(NS,'pattern');pt.setAttribute('id','hachura');pt.setAttribute('patternUnits','userSpaceOnUse');pt.setAttribute('width','8');pt.setAttribute('height','8');pt.setAttribute('patternTransform','rotate(45)');
+    const bg=document.createElementNS(NS,'rect');bg.setAttribute('width','8');bg.setAttribute('height','8');bg.setAttribute('fill','rgba(255,0,255,0.2)');
+    const ln=document.createElementNS(NS,'line');ln.setAttribute('x1','0');ln.setAttribute('y1','0');ln.setAttribute('x2','0');ln.setAttribute('y2','8');ln.setAttribute('stroke','#ff00ff');ln.setAttribute('stroke-width','2.2');
+    pt.appendChild(bg);pt.appendChild(ln);defs.appendChild(pt)}
+   pth.setAttribute('fill','url(#hachura)');pth.setAttribute('fill-opacity','1')}),0);
+   lyr.on('add',h);}
   layers[d.id]=lyr; if(d.on) lyr.addTo(map);
   document.getElementById('c-'+d.id).addEventListener('change',e=>{e.target.checked?lyr.addTo(map):map.removeLayer(lyr);order()});
  }
