@@ -174,16 +174,30 @@ Promise.all([fetch('dados/camadas.json?v=3').then(r=>r.json()),fetch('dados/dron
  }
  order();
  document.getElementById('opac').addEventListener('input',e=>layers.foto.setOpacity(e.target.value/100));
- const prop=L.featureGroup([layers.Manaca_poligono,layers.Ilumina_poligono,layers.Manaca_ajustado]).getBounds();
+ prop=L.featureGroup([layers.Manaca_poligono,layers.Ilumina_poligono,layers.Manaca_ajustado]).getBounds();
  const fit=()=>map.fitBounds(prop,{padding:[30,30]});
- fit(); if(location.hash==='#uso')document.getElementById('vuso').click();
+ fit(); applyHash(); addEventListener('hashchange',applyHash);
  document.getElementById('fit').addEventListener('click',fit);
  document.getElementById('dfz').addEventListener('click',()=>map.fitBounds(ib));
 }).catch(()=>{xy.textContent='Não foi possível carregar as camadas.'});
+let prop;
 function setOn(id,on){const c=document.getElementById('c-'+id);if(c&&c.checked!==on){c.checked=on;c.dispatchEvent(new Event('change'))}}
 const DOC=['Manaca_poligono','Ilumina_poligono','sobreposicao_Manaca_Ilumina'],USO=['u_app_nascente','u_app_rio','u_area_livre','u_rio','u_nascente'];
-document.getElementById('vuso').addEventListener('click',()=>{DOC.forEach(i=>setOn(i,false));USO.forEach(i=>setOn(i,true));setOn('Manaca_ajustado',true);layers.Manaca_ajustado&&layers.Manaca_ajustado.setStyle({fillOpacity:0})});
-document.getElementById('vdoc').addEventListener('click',()=>{USO.forEach(i=>setOn(i,false));DOC.forEach(i=>setOn(i,true));setOn('Manaca_ajustado',true);layers.Manaca_ajustado&&layers.Manaca_ajustado.setStyle({fillOpacity:.28})});
+const VIEWS={
+ foto:{on:['foto']},
+ limite:{on:['foto','Manaca_ajustado'],fill:.28,fit:['Manaca_ajustado']},
+ uso:{on:['foto','Manaca_ajustado','u_app_nascente','u_app_rio','u_area_livre','u_rio','u_nascente'],fill:0,fit:['Manaca_ajustado']},
+ sobreposicao:{on:['Manaca_ajustado','Manaca_poligono','Ilumina_poligono','sobreposicao_Manaca_Ilumina'],fill:.28},
+ documentos:{on:['Manaca_poligono','Ilumina_poligono','sobreposicao_Manaca_Ilumina']}
+};
+function applyView(name){const v=VIEWS[name];if(!v)return;for(const d of defs)setOn(d.id,v.on.includes(d.id));
+ if(layers.Manaca_ajustado)layers.Manaca_ajustado.setStyle({fillOpacity:v.fill??.28});
+ const g=(v.fit||v.on.filter(i=>i!=='foto')).map(i=>layers[i]).filter(Boolean);
+ if(g.length)map.fitBounds(L.featureGroup(g).getBounds(),{padding:[30,30]});else map.fitBounds(prop,{padding:[30,30]});
+ order()}
+function applyHash(){const h=location.hash.slice(1);if(VIEWS[h])applyView(h)}
+document.getElementById('vuso').addEventListener('click',()=>applyView('uso'));
+document.getElementById('vdoc').addEventListener('click',()=>applyView('sobreposicao'));
 function order(){for(const id of ['u_area_livre','u_app_rio','u_app_nascente','Manaca_ajustado','Ilumina_poligono','Manaca_poligono','sobreposicao_Manaca_Ilumina','u_rio','u_nascente'])if(layers[id]&&map.hasLayer(layers[id]))layers[id].bringToFront()}
 }
 </script>
