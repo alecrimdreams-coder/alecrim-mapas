@@ -67,6 +67,21 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 .swl{top:58px!important}
 .home{position:absolute;top:10px;left:56px;z-index:860;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;background:var(--card);color:var(--ink);text-decoration:none;font-size:16px;border-radius:6px;box-shadow:0 1px 6px rgba(0,0,0,.35)}
 @media (max-width:700px){.home .hl{display:none}.home{padding:0 14px;font-size:20px}}
+.gl{list-style:none;margin:0 0 12px;padding:0}
+.gl li{margin:0}.gl button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;min-height:40px;padding:4px 6px;border-radius:6px;cursor:pointer;font-size:17px}
+.gl button:hover,.gl button:focus-visible{background:#e6e3dd;outline:none}
+.gn{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;line-height:1;font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.gb{background:none;border:none}.gb div{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font:500 16px/1 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);cursor:pointer}
+.gv{background:none;border:none}.gv i{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#b8343f;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.gv b{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#b8343f;opacity:.35;animation:gp 2s ease-out infinite}
+@keyframes gp{from{transform:scale(1);opacity:.45}to{transform:scale(4.5);opacity:0}}
+@media (prefers-reduced-motion:reduce){.gv b{animation:none;transform:scale(2.6);opacity:.25}}
+.leaflet-tooltip.gt{background:transparent;border:none;box-shadow:none;font:italic 500 20px/1 'Cormorant Garamond',Georgia,serif;color:#b8343f;text-shadow:0 0 3px #edecea,0 0 3px #edecea,0 0 6px #edecea;padding:0}
+.leaflet-tooltip.ge{background:transparent;border:none;box-shadow:none;font:500 13px/1 'Cormorant Garamond',Georgia,serif;letter-spacing:.32em;color:#2a2a2a;text-shadow:0 0 3px #edecea,0 0 3px #edecea;padding:0}
+.leaflet-tooltip.gt:before,.leaflet-tooltip.ge:before{display:none}
+#map.guia-bg,.leaflet-container.guia-bg{background:#edecea!important}
+.gf{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;cursor:pointer}.gf input{width:20px;height:20px;accent-color:#2a2a2a}
+.gsh{filter:drop-shadow(1.5px 2px 0 rgba(0,0,0,.18))}
 .home:hover{background:#2a2a2a;color:#f4f2ee}
 .leaflet-container{font:inherit;background:#cfc9be}
 .leaflet-bar{border-radius:6px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.35)}
@@ -104,6 +119,16 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
    <a href="index.html" class="brand" aria-label="Alecrim Dreams – início"><img src="assets/glyph_dark.png" alt="" style="height:26px"><img src="assets/wordmark_dark.png" alt="Alecrim Dreams" style="height:12px"></a>
    <h1>propriedades</h1>
    <p class="sub">Núcleo Rural Córrego do Palha · Lago Norte – DF · SIRGAS 2000 / UTM 23S</p>
+  </div>
+  <div class="sec">
+   <h2>Mapa da propriedade</h2>
+   <p class="note" style="margin:0 0 10px">O Alecrim Dreams desenhado como um mapa de parque: onde fica cada espaço e por onde ir.</p>
+   <div class="btns"><button id="guiaBtn" aria-pressed="false">Abrir mapa da propriedade</button></div>
+   <div id="guiaBox" hidden>
+    <p style="margin:14px 0 6px;font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:var(--mute)">Onde ir</p>
+    <ul class="gl" id="guiaList"></ul>
+    <label class="gf" for="guiaFoto"><input type="checkbox" id="guiaFoto">mostrar foto aérea por baixo</label>
+   </div>
   </div>
   <div class="sec">
    <h2>Imagens históricas</h2>
@@ -237,7 +262,7 @@ function applyView(name){const v=VIEWS[name];if(!v)return;for(const d of defs)se
  const g=(v.fit||v.on.filter(i=>i!=='foto')).map(i=>layers[i]).filter(Boolean);
  if(g.length)map.fitBounds(L.featureGroup(g).getBounds(),{padding:[30,30]});else map.fitBounds(prop,{padding:[30,30]});
  order()}
-function applyHash(){const h=location.hash.slice(1);if(h==='historico'){openTL();return}if(VIEWS[h]){if(!tl.hidden)closeTL();applyView(h)}}
+function applyHash(){const h=location.hash.slice(1);if(h==='guia'){openGuia();return}if(h==='historico'){if(guiaOn)closeGuia();openTL();return}if(VIEWS[h]){if(!tl.hidden)closeTL();if(guiaOn)closeGuia();applyView(h)}}
 document.getElementById('vuso').addEventListener('click',()=>applyView('uso'));
 document.getElementById('vdoc').addEventListener('click',()=>applyView('sobreposicao'));
 function order(){for(const id of ['u_area_livre','u_app_rio','u_app_nascente','Alecrim_Dreams','Manaca_ajustado','Ilumina_poligono','Manaca_poligono','sobreposicao_Manaca_Ilumina','u_rio','u_nascente'])if(layers[id]&&map.hasLayer(layers[id]))layers[id].bringToFront()}
@@ -331,8 +356,82 @@ function closeTL(){tl.hidden=true;xy.style.display='';stop();cmp=false;tlK.check
  if(layers.Manaca_ajustado)layers.Manaca_ajustado.setStyle({fillOpacity:.28});
  if(layers.Alecrim_Dreams)layers.Alecrim_Dreams.setStyle({fillOpacity:.15});
  if(prevOn)for(const [id,on] of prevOn)setOn(id,on)}
-document.getElementById('hist').addEventListener('click',()=>{openTL();panel.classList.remove('open')});
+document.getElementById('hist').addEventListener('click',()=>{if(guiaOn)closeGuia();openTL();panel.classList.remove('open')});
 document.getElementById('tlX').addEventListener('click',closeTL);
+
+/* ---------- mapa da propriedade (guia) ---------- */
+map.createPane('guia');map.getPane('guia').style.zIndex=420;
+map.createPane('guiaTop');map.getPane('guiaTop').style.zIndex=640;
+const GR=L.svg({pane:'guia'});
+const GC={casa:'#c96f4a',oficina:'#7a5c3e',convivio:'#b08a3e',bola:'#e08a1e',lavanda:'#8e72b8',produtiva:'#8f8a3c',bosque:'#4f7f3e'};
+const RT=['#b8343f','#2e86ab','#3c9d5d'];
+let guia=null,guiaOn=false,guiaPrev=null,guiaItens=[];
+function gDefs(){const svg=GR._container;if(!svg||svg.querySelector('#g-lav'))return;const NS='http://www.w3.org/2000/svg';
+ let d=svg.querySelector('defs');if(!d){d=document.createElementNS(NS,'defs');svg.insertBefore(d,svg.firstChild)}
+ const mk=(id,w,h,tr,inner)=>{const p=document.createElementNS(NS,'pattern');p.setAttribute('id',id);p.setAttribute('patternUnits','userSpaceOnUse');p.setAttribute('width',w);p.setAttribute('height',h);if(tr)p.setAttribute('patternTransform',tr);p.innerHTML=inner;d.appendChild(p)};
+ mk('g-lav',7,7,'rotate(0)','<rect width="7" height="7" fill="#c9b6e4"/><line x1="1.5" y1="0" x2="1.5" y2="7" stroke="#8e72b8" stroke-width="1.6"/>');
+ mk('g-prod',8,8,'','<rect width="8" height="8" fill="#ddd3a0"/><line x1="0" y1="2" x2="8" y2="2" stroke="#a99a55" stroke-width="1.4"/>');
+ mk('g-bos',46,46,'','<rect width="46" height="46" fill="#9fbf8a"/><circle cx="9" cy="10" r="7" fill="#7fa86b" stroke="#5b8549" stroke-width=".8"/><circle cx="31" cy="7" r="5.5" fill="#8db878" stroke="#5b8549" stroke-width=".8"/><circle cx="24" cy="26" r="8" fill="#6d9a5b" stroke="#5b8549" stroke-width=".8"/><circle cx="40" cy="33" r="6" fill="#7fa86b" stroke="#5b8549" stroke-width=".8"/><circle cx="8" cy="36" r="6.5" fill="#8db878" stroke="#5b8549" stroke-width=".8"/><circle cx="44" cy="15" r="4" fill="#6d9a5b" stroke="#5b8549" stroke-width=".8"/>')}
+function gStyle(f){const c=f.properties.cat,base={renderer:GR,pane:'guia',interactive:true};
+ if(c==='bosque')return {...base,color:'#6f9a5c',weight:2,fillColor:'url(#g-bos)',fillOpacity:1};
+ if(c==='lavanda')return {...base,color:'#8e72b8',weight:1.5,fillColor:'url(#g-lav)',fillOpacity:1};
+ if(c==='produtiva')return {...base,color:'#a99a55',weight:1.5,fillColor:'url(#g-prod)',fillOpacity:1};
+ if(c==='centralidade')return {...base,color:'#b9a57d',weight:1.5,fillColor:'#e8dcc4',fillOpacity:1};
+ if(c==='patio')return {...base,color:'#a88f60',weight:1.5,fillColor:'#dccaa5',fillOpacity:1};
+ if(c==='casa')return {...base,color:'#7a3f28',weight:1.2,fillColor:'#c96f4a',fillOpacity:1,className:'gsh'};
+ if(c==='banco')return {...base,color:'#6e604f',weight:1.2,fillColor:'#a89a85',fillOpacity:1,className:'gsh'};
+ if(c==='bola')return {...base,color:'#a8661b',weight:1.5,fillColor:'#e9a23b',fillOpacity:1};
+ if(c==='muro')return {...base,color:'#8a7a5c',weight:4,lineCap:'round',lineJoin:'round',interactive:false};
+ if(c==='cerca')return {...base,color:'#7d6a9e',weight:1.5,dashArray:'4 3',interactive:false};
+ if(c==='portao')return {...base,color:'#2a2a2a',weight:7,interactive:false};
+ return {...base}}
+function buildGuia(G){
+ const grp=L.layerGroup();
+ const order=['bosque','lavanda','produtiva','centralidade','patio','casa','banco','bola','cerca','muro'];
+ const feats=G.geo.features;
+ for(const cat of order){const fs=feats.filter(f=>f.properties.cat===cat);if(!fs.length)continue;
+  L.geoJSON({type:'FeatureCollection',features:fs},{style:gStyle,onEachFeature:(f,l)=>{if(f.properties.nome)l.bindPopup(`<div class="pop"><h3>${esc(f.properties.nome)}</h3></div>`)}}).addTo(grp)}
+ feats.filter(f=>f.properties.cat==='caminho').forEach((f,i)=>{const ll=f.geometry.coordinates.map(c=>[c[1],c[0]]);
+  L.polyline(ll,{renderer:GR,pane:'guia',color:'#fff',weight:7,lineCap:'round',interactive:false}).addTo(grp);
+  L.polyline(ll,{renderer:GR,pane:'guia',color:RT[i%3],weight:3,dashArray:'2 6',lineCap:'round',interactive:false}).addTo(grp)});
+ feats.filter(f=>f.properties.cat==='portao').forEach(f=>{const c=f.geometry.coordinates;const ll=c.map(x=>[x[1],x[0]]);
+  L.polyline(ll,{renderer:GR,pane:'guia',color:'#2a2a2a',weight:7,interactive:false}).addTo(grp);
+  const m=[(ll[0][0]+ll[1][0])/2,(ll[0][1]+ll[1][1])/2];
+  L.tooltip({permanent:true,direction:'top',className:'ge',offset:[0,-10],pane:'guiaTop'}).setLatLng(m).setContent('ENTRADA').addTo(grp)});
+ guiaItens=G.itens.map(it=>{const col=GC[it.cat]||'#7a5c3e';
+  const mk=L.marker(it.ll,{pane:'guiaTop',icon:L.divIcon({className:'gb',html:`<div style="background:${col}">${it.n}</div>`,iconSize:[30,30],iconAnchor:[15,15]}),title:it.nome,alt:it.nome,keyboard:true,riseOnHover:true})
+   .bindPopup(`<div class="pop"><h3>${it.n} · ${esc(it.nome)}</h3></div>`).addTo(grp);return {...it,col,mk}});
+ const v=feats.find(f=>f.properties.cat==='voce');
+ if(v){const ll=[v.geometry.coordinates[1],v.geometry.coordinates[0]];
+  L.marker(ll,{pane:'guiaTop',interactive:false,keyboard:false,icon:L.divIcon({className:'gv',html:'<b></b><i></i>',iconSize:[18,18]})}).addTo(grp);
+  L.tooltip({permanent:true,direction:'right',className:'gt',offset:[14,-2],pane:'guiaTop'}).setLatLng(ll).setContent('você está aqui').addTo(grp)}
+ document.getElementById('guiaList').innerHTML=guiaItens.map((it,i)=>`<li><button data-i="${i}"><span class="gn" style="background:${it.col}">${it.n}</span>${esc(it.nome)}</button></li>`).join('');
+ document.getElementById('guiaList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const it=guiaItens[+b.dataset.i];
+  map.flyTo(it.ll,Math.max(map.getZoom(),20),{duration:.6});setTimeout(()=>it.mk.openPopup(),650);panel.classList.remove('open')});
+ return grp}
+function guiaBounds(){const fs=guia?guia.getLayers().filter(l=>l.getBounds):[];return fs.length?L.featureGroup(fs).getBounds():prop}
+async function openGuia(){
+ if(!tl.hidden)closeTL();
+ if(!guia){const G=await fetch('dados/guia.json?v=1').then(r=>r.json());guia=buildGuia(G)}
+ if(guiaOn)return;guiaOn=true;
+ guiaPrev=defs.map(d=>[d.id,document.getElementById('c-'+d.id).checked]);
+ for(const d of defs)setOn(d.id,false);
+ guiaFotoApply();
+ guia.addTo(map);gDefs();
+ map.fitBounds(guiaBounds(),{padding:[20,20]});
+ document.getElementById('guiaBox').hidden=false;
+ const b=document.getElementById('guiaBtn');b.textContent='Fechar mapa da propriedade';b.setAttribute('aria-pressed','true')}
+function guiaFotoApply(){const f=document.getElementById('guiaFoto').checked;
+ if(f){if(!map.hasLayer(sat))sat.addTo(map);setOn('foto',true)}else{map.removeLayer(sat);map.removeLayer(osm);setOn('foto',false)}
+ map.getContainer().classList.toggle('guia-bg',!f)}
+function closeGuia(){if(!guiaOn)return;guiaOn=false;map.removeLayer(guia);
+ map.getContainer().classList.remove('guia-bg');if(!map.hasLayer(sat)&&!map.hasLayer(osm))sat.addTo(map);
+ if(guiaPrev)for(const [id,on] of guiaPrev)setOn(id,on);
+ document.getElementById('guiaBox').hidden=true;
+ const b=document.getElementById('guiaBtn');b.textContent='Abrir mapa da propriedade';b.setAttribute('aria-pressed','false');
+ if(location.hash==='#guia')history.replaceState(null,'',location.pathname+location.search)}
+document.getElementById('guiaBtn').addEventListener('click',()=>guiaOn?closeGuia():openGuia());
+document.getElementById('guiaFoto').addEventListener('change',()=>{if(guiaOn)guiaFotoApply()});
 }
 </script>
 </body>
