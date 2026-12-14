@@ -64,6 +64,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 .swp span{position:absolute;top:50%;left:-14px;width:32px;height:32px;margin-top:-16px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;font-size:14px;color:#2a2a2a}
 .swl{position:absolute;top:10px;z-index:851;background:rgba(15,17,21,.75);color:#fff;font-size:13px;padding:3px 8px;border-radius:4px;pointer-events:none}
 .swl[hidden]{display:none}
+.swl{top:58px!important}
+.home{position:absolute;top:10px;left:56px;z-index:860;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;background:var(--card);color:var(--ink);text-decoration:none;font-size:16px;border-radius:6px;box-shadow:0 1px 6px rgba(0,0,0,.35)}
+@media (max-width:700px){.home .hl{display:none}.home{padding:0 14px;font-size:20px}}
+.home:hover{background:#2a2a2a;color:#f4f2ee}
 .leaflet-container{font:inherit;background:#cfc9be}
 .leaflet-bar{border-radius:6px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.35)}
 .leaflet-bar a{display:block;width:44px;height:44px;line-height:44px;text-align:center;background:#fffdf8;color:#16181d;text-decoration:none;font-size:22px;border-bottom:1px solid #d9d5ca}
@@ -136,6 +140,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
   </div>
  </aside>
  <div class="mapwrap"><div id="map" role="application" aria-label="Mapa da propriedade"></div><div class="coord" id="xy">Passe o cursor sobre o mapa</div>
+  <a class="home" href="index.html" aria-label="Voltar à página inicial">←<span class="hl"> página inicial</span></a>
   <div class="swp" id="sw" hidden><span>⇔</span></div><div class="swl" id="swA" hidden></div><div class="swl" id="swB" hidden></div>
   <div class="tl" id="tl" hidden role="region" aria-label="Linha do tempo de imagens históricas">
    <div class="tlh"><strong id="tlT"></strong><span id="tlS"></span><button class="x" id="tlX" aria-label="Fechar linha do tempo">fechar</button></div>
@@ -174,6 +179,7 @@ function popup(title,p,extra){let rows='';for(const k in p){if(!(k in NAMES)||p[
 const defs=[
  {id:'foto',title:'Foto aérea do drone',sub:'20/11/2026 · 259 m',sw:'linear-gradient(135deg,#3f6b34,#8a6b45)',on:true,img:true},
  {id:'Manaca_ajustado',title:'Localização real da Manacá',sub:'memorial ajustado · 9.992,6 m²',sw:'rgba(255,221,0,.45);outline:2px solid #ffdd00',on:true,style:{color:'#ffdd00',weight:3,fillColor:'#ffdd00',fillOpacity:.28},extra:'Polígono do memorial movido 73,7 m e girado 2,3° para coincidir com a área ocupada.'},
+ {id:'Alecrim_Dreams',title:'Alecrim Dreams',sub:'sede · 7.252,1 m²',sw:'rgba(255,255,255,.35);outline:2px solid #ffffff',on:true,style:{color:'#ffffff',weight:3,fillColor:'#ffffff',fillOpacity:.15}},
  {id:'Manaca_poligono',title:'Manacá – coordenadas do memorial',sub:'Memorial Descritivo, 1998',sw:'transparent;outline:3px solid #e31a1c',on:true,style:{color:'#e31a1c',weight:3,fill:true,fillOpacity:0}},
  {id:'Ilumina_poligono',title:'Propriedade Ilumina',sub:'tabela de coordenadas · 11.484 m²',sw:'transparent;outline:3px dashed #00ffff',on:true,style:{color:'#00ffff',weight:3,dashArray:'9 6',fill:true,fillOpacity:0}},
  {id:'sobreposicao_Manaca_Ilumina',title:'Sobreposição memorial × Ilumina',sub:'6.201 m²',sw:'repeating-linear-gradient(135deg,#ff00ff 0 2px,rgba(255,0,255,.22) 2px 6px);outline:2px solid #ff00ff',on:true,hatch:true,style:{color:'#ff00ff',weight:2,fillColor:'#ff00ff',fillOpacity:1},extra:'Área onde as coordenadas do memorial invadem a Ilumina – provável erro de georreferenciamento do memorial.'},
@@ -189,7 +195,7 @@ const layers={};
 const box=document.getElementById('layers');
 box.innerHTML=defs.map((d,i)=>(d.grp&&!(defs[i-1]||{}).grp?'<h2 style="margin:18px 0 6px">Uso do solo · área atual</h2>':'')+`<label class="lay" for="c-${d.id}"><input type="checkbox" id="c-${d.id}" ${d.on?'checked':''}><span class="sw" style="background:${d.sw}"></span><span><b>${d.title}</b><small>${d.sub}</small></span></label>${d.img?'<div class="op"><span>Opacidade</span><input type="range" id="opac" min="0" max="100" value="100" aria-label="Opacidade da foto"></div>':''}`).join('');
 
-Promise.all([fetch('dados/camadas.json?v=3').then(r=>r.json()),fetch('dados/drone_bounds.json?v=3').then(r=>r.json()),fetch('dados/uso_solo.json?v=3').then(r=>r.json())]).then(([data,b,uso])=>{
+Promise.all([fetch('dados/camadas.json?v=4').then(r=>r.json()),fetch('dados/drone_bounds.json?v=3').then(r=>r.json()),fetch('dados/uso_solo.json?v=3').then(r=>r.json())]).then(([data,b,uso])=>{
  for(const d of defs)if(d.k)data[d.id]=uso[d.k];
  IB=L.latLngBounds([b.s,b.w],[b.n,b.e]);const ib=L.latLngBounds([b.s,b.w],[b.n,b.e]);
  for(const d of defs){
@@ -234,7 +240,7 @@ function applyView(name){const v=VIEWS[name];if(!v)return;for(const d of defs)se
 function applyHash(){const h=location.hash.slice(1);if(h==='historico'){openTL();return}if(VIEWS[h])applyView(h)}
 document.getElementById('vuso').addEventListener('click',()=>applyView('uso'));
 document.getElementById('vdoc').addEventListener('click',()=>applyView('sobreposicao'));
-function order(){for(const id of ['u_area_livre','u_app_rio','u_app_nascente','Manaca_ajustado','Ilumina_poligono','Manaca_poligono','sobreposicao_Manaca_Ilumina','u_rio','u_nascente'])if(layers[id]&&map.hasLayer(layers[id]))layers[id].bringToFront()}
+function order(){for(const id of ['u_area_livre','u_app_rio','u_app_nascente','Alecrim_Dreams','Manaca_ajustado','Ilumina_poligono','Manaca_poligono','sobreposicao_Manaca_Ilumina','u_rio','u_nascente'])if(layers[id]&&map.hasLayer(layers[id]))layers[id].bringToFront()}
 
 /* ---------- imagens históricas ---------- */
 let IB=null;
@@ -310,14 +316,16 @@ let prevOn=null;
 function openTL(){
  if(!tl.hidden)return;tl.hidden=false;xy.style.display='none';
  prevOn=defs.map(d=>[d.id,document.getElementById('c-'+d.id).checked]);
- for(const d of defs)setOn(d.id,d.id==='Manaca_ajustado');
+ for(const d of defs)setOn(d.id,d.id==='Manaca_ajustado'||d.id==='Alecrim_Dreams');
+ if(layers.Alecrim_Dreams)layers.Alecrim_Dreams.setStyle({fillOpacity:0});
  if(layers.Manaca_ajustado)layers.Manaca_ajustado.setStyle({fillOpacity:0});
  setA(iA);setB(iB);
- map.setView([-15.7254,-47.8280],map.getSize().x<700?17:18);
+ map.setView([-15.7251,-47.8276],map.getSize().x<700?17:18);
 }
 function closeTL(){tl.hidden=true;xy.style.display='';stop();cmp=false;tlK.checked=false;tlB.disabled=true;
  if(LA)map.removeLayer(LA);if(LB)map.removeLayer(LB);dropOld();LA=LB=null;clip();
  if(layers.Manaca_ajustado)layers.Manaca_ajustado.setStyle({fillOpacity:.28});
+ if(layers.Alecrim_Dreams)layers.Alecrim_Dreams.setStyle({fillOpacity:.15});
  if(prevOn)for(const [id,on] of prevOn)setOn(id,on)}
 document.getElementById('hist').addEventListener('click',()=>{openTL();panel.classList.remove('open')});
 document.getElementById('tlX').addEventListener('click',closeTL);
