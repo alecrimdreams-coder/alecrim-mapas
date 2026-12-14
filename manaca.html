@@ -48,6 +48,22 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 .leaflet-control-layers{background:var(--card);padding:8px 12px;box-shadow:0 1px 4px rgba(0,0,0,.3);font-size:16px}.leaflet-control-layers-toggle{display:none}.leaflet-control-layers label{display:flex;gap:8px;align-items:center;min-height:32px;cursor:pointer}.leaflet-control-layers-separator{display:none}.leaflet-control-attribution{display:block!important;background:rgba(237,236,234,.85);font-size:11px;padding:0 6px}.leaflet-control-attribution a{color:#2a2a2a}
 .coord{position:absolute;right:10px;bottom:30px;z-index:500;background:rgba(15,17,21,.78);color:#f1efe9;font-size:13px;padding:6px 10px;border-radius:5px;font-variant-numeric:tabular-nums;pointer-events:none;white-space:nowrap}
 .toggle{display:none}
+.tl{position:absolute;left:10px;right:10px;bottom:10px;z-index:900;background:var(--card);color:var(--ink);border-radius:8px;padding:10px 14px 12px;box-shadow:0 2px 14px rgba(0,0,0,.35)}
+.tl[hidden]{display:none}
+.tlh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-bottom:8px}
+.tlh strong{font-size:22px;font-weight:500}.tlh span{font-size:14px;color:var(--mute)}
+.tlh .x{margin-left:auto;min-height:34px;padding:0 10px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.chip{flex:none;min-height:38px;padding:0 12px;font-size:16px;border-radius:19px}
+.chip.on{background:#2a2a2a;color:#f4f2ee;border-color:#2a2a2a}
+.tlc{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:8px;font-size:15px}
+.tlc select{font:inherit;font-size:15px;min-height:36px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);padding:0 8px}
+.tlc label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.swp{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:#fff;z-index:850;cursor:ew-resize;box-shadow:0 0 4px rgba(0,0,0,.5);touch-action:none}
+.swp[hidden]{display:none}
+.swp span{position:absolute;top:50%;left:-14px;width:32px;height:32px;margin-top:-16px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;font-size:14px;color:#2a2a2a}
+.swl{position:absolute;top:10px;z-index:851;background:rgba(15,17,21,.75);color:#fff;font-size:13px;padding:3px 8px;border-radius:4px;pointer-events:none}
+.swl[hidden]{display:none}
 .leaflet-container{font:inherit;background:#cfc9be}
 .leaflet-bar{border-radius:6px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.35)}
 .leaflet-bar a{display:block;width:44px;height:44px;line-height:44px;text-align:center;background:#fffdf8;color:#16181d;text-decoration:none;font-size:22px;border-bottom:1px solid #d9d5ca}
@@ -86,6 +102,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
    <p class="sub">Núcleo Rural Córrego do Palha · Lago Norte – DF · SIRGAS 2000 / UTM 23S</p>
   </div>
   <div class="sec">
+   <h2>Imagens históricas</h2>
+   <p class="note" style="margin:0 0 10px">Veja como a área mudou ao longo dos anos, ano a ano ou comparando dois lado a lado.</p>
+   <div class="btns"><button id="hist">Abrir linha do tempo</button></div>
+  </div>
+  <div class="sec">
    <h2>Camadas</h2>
    <div id="layers"></div>
   </div>
@@ -114,7 +135,14 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
    <p class="note">APPs conforme a Lei 12.651/2012 (nascente: 50 m; curso d'água com menos de 10 m: 30 m). Estudo preliminar, sem valor de levantamento oficial. A localização real foi obtida pelo encaixe do memorial sobre o polígono de referência; confirme as divisas em campo. Imagem: DJI Mini 3 Pro, 20/11/2026, ~259 m, ~10 cm/pixel. Elaboração: Francisco Herzog.</p>
   </div>
  </aside>
- <div class="mapwrap"><div id="map" role="application" aria-label="Mapa da propriedade"></div><div class="coord" id="xy">Passe o cursor sobre o mapa</div></div>
+ <div class="mapwrap"><div id="map" role="application" aria-label="Mapa da propriedade"></div><div class="coord" id="xy">Passe o cursor sobre o mapa</div>
+  <div class="swp" id="sw" hidden><span>⇔</span></div><div class="swl" id="swA" hidden></div><div class="swl" id="swB" hidden></div>
+  <div class="tl" id="tl" hidden role="region" aria-label="Linha do tempo de imagens históricas">
+   <div class="tlh"><strong id="tlT"></strong><span id="tlS"></span><button class="x" id="tlX" aria-label="Fechar linha do tempo">fechar</button></div>
+   <div class="chips" id="tlC"></div>
+   <div class="tlc"><button id="tlP" style="min-height:36px">▶ animar</button><label><input type="checkbox" id="tlK"> comparar com</label><select id="tlB" aria-label="Imagem para comparar" disabled></select></div>
+  </div>
+ </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script>
@@ -163,7 +191,7 @@ box.innerHTML=defs.map((d,i)=>(d.grp&&!(defs[i-1]||{}).grp?'<h2 style="margin:18
 
 Promise.all([fetch('dados/camadas.json?v=3').then(r=>r.json()),fetch('dados/drone_bounds.json?v=3').then(r=>r.json()),fetch('dados/uso_solo.json?v=3').then(r=>r.json())]).then(([data,b,uso])=>{
  for(const d of defs)if(d.k)data[d.id]=uso[d.k];
- const ib=L.latLngBounds([b.s,b.w],[b.n,b.e]);
+ IB=L.latLngBounds([b.s,b.w],[b.n,b.e]);const ib=L.latLngBounds([b.s,b.w],[b.n,b.e]);
  for(const d of defs){
   let lyr;
   if(d.img) lyr=L.imageOverlay('assets/drone_0899.webp',ib,{interactive:false,pane:'foto'});
@@ -203,10 +231,78 @@ function applyView(name){const v=VIEWS[name];if(!v)return;for(const d of defs)se
  const g=(v.fit||v.on.filter(i=>i!=='foto')).map(i=>layers[i]).filter(Boolean);
  if(g.length)map.fitBounds(L.featureGroup(g).getBounds(),{padding:[30,30]});else map.fitBounds(prop,{padding:[30,30]});
  order()}
-function applyHash(){const h=location.hash.slice(1);if(VIEWS[h])applyView(h)}
+function applyHash(){const h=location.hash.slice(1);if(h==='historico'){openTL();return}if(VIEWS[h])applyView(h)}
 document.getElementById('vuso').addEventListener('click',()=>applyView('uso'));
 document.getElementById('vdoc').addEventListener('click',()=>applyView('sobreposicao'));
 function order(){for(const id of ['u_area_livre','u_app_rio','u_app_nascente','Manaca_ajustado','Ilumina_poligono','Manaca_poligono','sobreposicao_Manaca_Ilumina','u_rio','u_nascente'])if(layers[id]&&map.hasLayer(layers[id]))layers[id].bringToFront()}
+
+/* ---------- imagens históricas ---------- */
+let IB=null;
+const WB='https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/{r}/{z}/{y}/{x}';
+const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const HIST=[
+ {d:'2012-05-07',r:'10',nz:17,src:'Esri Wayback · Vantor (WorldView-2)'},
+ {d:'2015-09-07',r:'1052',src:'Esri Wayback · Vantor (WorldView-3)'},
+ {d:'2018-06-16',r:'4756',src:'Esri Wayback · Vantor (WorldView-3)'},
+ {d:'2020-05-29',r:'29260',src:'Esri Wayback · Vantor (GeoEye-1)'},
+ {d:'2022-04-23',r:'17825',src:'Esri Wayback · Vantor (WorldView-3)'},
+ {d:'2023-05-16',r:'17632',src:'Esri Wayback · Vantor (WorldView-2)'},
+ {d:'2025-10-27',r:'49059',src:'Esri Wayback · Vantor (WorldView-2)'},
+ {d:'2026-11-20',drone:true,src:'Drone DJI Mini 3 Pro · Alecrim Dreams'}
+].sort((a,b)=>a.d<b.d?-1:1);
+const tlab=h=>{const [y,m]=h.d.split('-');return MES[+m-1]+' de '+y};
+map.createPane('histA').style.zIndex=300;map.createPane('histB').style.zIndex=301;
+const pA=map.getPane('histA'),pB=map.getPane('histB');pA.style.pointerEvents=pB.style.pointerEvents='none';
+function mk(h,pane){
+ if(h.drone)return IB?L.imageOverlay('assets/drone_0899.webp',IB,{pane}):null;
+ if(h.img)return L.imageOverlay(h.img,h.bounds,{pane,attribution:h.attr||''});
+ return L.tileLayer(WB.replace('{r}',h.r),{pane,maxZoom:22,maxNativeZoom:h.nz||19,attribution:'Imagens históricas: Esri World Imagery Wayback, Vantor'});
+}
+const tl=document.getElementById('tl'),tlC=document.getElementById('tlC'),tlT=document.getElementById('tlT'),tlS=document.getElementById('tlS'),
+ tlK=document.getElementById('tlK'),tlB=document.getElementById('tlB'),tlP=document.getElementById('tlP'),sw=document.getElementById('sw'),
+ swA=document.getElementById('swA'),swB=document.getElementById('swB');
+let iA=HIST.length-1,iB=HIST.length-1,LA=null,LB=null,cmp=false,ratio=.5,timer=null;
+tlC.innerHTML=HIST.map((h,i)=>`<button class="chip" data-i="${i}">${h.d.slice(0,4)}</button>`).join('');
+tlB.innerHTML=HIST.map((h,i)=>`<option value="${i}">${tlab(h)}</option>`).join('');
+function setA(i){iA=i;if(LA)map.removeLayer(LA);LA=mk(HIST[i],'histA');if(LA)LA.addTo(map);
+ tlT.textContent=tlab(HIST[i]);tlS.textContent=HIST[i].src;
+ [...tlC.children].forEach((c,k)=>c.classList.toggle('on',k===i));swA.textContent=tlab(HIST[i]);clip()}
+function setB(i){iB=i;if(LB)map.removeLayer(LB);LB=cmp?mk(HIST[i],'histB'):null;if(LB)LB.addTo(map);swB.textContent=tlab(HIST[i]);clip()}
+function clip(){
+ if(!cmp){pA.style.clip=pB.style.clip='';sw.hidden=swA.hidden=swB.hidden=true;return}
+ const s=map.getSize(),nw=map.containerPointToLayerPoint([0,0]),se=map.containerPointToLayerPoint(s),x=nw.x+s.x*ratio;
+ pA.style.clip=`rect(${nw.y}px,${x}px,${se.y}px,${nw.x}px)`;pB.style.clip=`rect(${nw.y}px,${se.x}px,${se.y}px,${x}px)`;
+ sw.hidden=swA.hidden=swB.hidden=false;sw.style.left=(s.x*ratio)+'px';
+ swA.style.left='56px';swA.style.right='';swB.style.right='10px';swB.style.left='';
+}
+map.on('move zoom resize',clip);
+tlC.addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){stop();setA(+b.dataset.i)}});
+tlB.addEventListener('change',()=>setB(+tlB.value));
+tlK.addEventListener('change',()=>{cmp=tlK.checked;tlB.disabled=!cmp;stop();
+ if(cmp&&iB===iA){iA=0;setA(0)}tlB.value=iB;setB(iB)});
+function stop(){if(timer){clearInterval(timer);timer=null;tlP.textContent='▶ animar'}}
+tlP.addEventListener('click',()=>{if(timer){stop();return}
+ if(cmp){tlK.checked=false;cmp=false;tlB.disabled=true;setB(iB)}
+ tlP.textContent='❚❚ pausar';setA(0);timer=setInterval(()=>setA((iA+1)%HIST.length),1800)});
+sw.addEventListener('pointerdown',e=>{sw.setPointerCapture(e.pointerId);map.dragging.disable()});
+sw.addEventListener('pointermove',e=>{if(!sw.hasPointerCapture(e.pointerId))return;const r=map.getContainer().getBoundingClientRect();
+ ratio=Math.min(.98,Math.max(.02,(e.clientX-r.left)/r.width));clip()});
+sw.addEventListener('pointerup',e=>{sw.releasePointerCapture(e.pointerId);map.dragging.enable()});
+let prevOn=null;
+function openTL(){
+ if(!tl.hidden)return;tl.hidden=false;xy.style.display='none';
+ prevOn=defs.map(d=>[d.id,document.getElementById('c-'+d.id).checked]);
+ for(const d of defs)setOn(d.id,d.id==='Manaca_ajustado');
+ if(layers.Manaca_ajustado)layers.Manaca_ajustado.setStyle({fillOpacity:0});
+ setA(iA);setB(iB);
+ map.setView([-15.7254,-47.8280],map.getSize().x<700?17:18);
+}
+function closeTL(){tl.hidden=true;xy.style.display='';stop();cmp=false;tlK.checked=false;tlB.disabled=true;
+ if(LA)map.removeLayer(LA);if(LB)map.removeLayer(LB);LA=LB=null;clip();
+ if(layers.Manaca_ajustado)layers.Manaca_ajustado.setStyle({fillOpacity:.28});
+ if(prevOn)for(const [id,on] of prevOn)setOn(id,on)}
+document.getElementById('hist').addEventListener('click',()=>{openTL();panel.classList.remove('open')});
+document.getElementById('tlX').addEventListener('click',closeTL);
 }
 </script>
 </body>
