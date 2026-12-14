@@ -179,7 +179,7 @@ function popup(title,p,extra){let rows='';for(const k in p){if(!(k in NAMES)||p[
 const defs=[
  {id:'foto',title:'Foto aérea do drone',sub:'20/11/2026 · 259 m',sw:'linear-gradient(135deg,#3f6b34,#8a6b45)',on:true,img:true},
  {id:'Manaca_ajustado',title:'Localização real da Manacá',sub:'memorial ajustado · 9.992,6 m²',sw:'rgba(255,221,0,.45);outline:2px solid #ffdd00',on:true,style:{color:'#ffdd00',weight:3,fillColor:'#ffdd00',fillOpacity:.28},extra:'Polígono do memorial movido 73,7 m e girado 2,3° para coincidir com a área ocupada.'},
- {id:'Alecrim_Dreams',title:'Alecrim Dreams',sub:'sede · 7.252,1 m²',sw:'rgba(255,255,255,.35);outline:2px solid #ffffff',on:true,style:{color:'#ffffff',weight:3,fillColor:'#ffffff',fillOpacity:.15}},
+ {id:'Alecrim_Dreams',title:'Alecrim Dreams',sub:'sede · 6.866,9 m²',sw:'rgba(255,255,255,.35);outline:2px solid #ffffff',on:true,style:{color:'#ffffff',weight:3,fillColor:'#ffffff',fillOpacity:.15}},
  {id:'Manaca_poligono',title:'Manacá – coordenadas do memorial',sub:'Memorial Descritivo, 1998',sw:'transparent;outline:3px solid #e31a1c',on:true,style:{color:'#e31a1c',weight:3,fill:true,fillOpacity:0}},
  {id:'Ilumina_poligono',title:'Propriedade Ilumina',sub:'tabela de coordenadas · 11.484 m²',sw:'transparent;outline:3px dashed #00ffff',on:true,style:{color:'#00ffff',weight:3,dashArray:'9 6',fill:true,fillOpacity:0}},
  {id:'sobreposicao_Manaca_Ilumina',title:'Sobreposição memorial × Ilumina',sub:'6.201 m²',sw:'repeating-linear-gradient(135deg,#ff00ff 0 2px,rgba(255,0,255,.22) 2px 6px);outline:2px solid #ff00ff',on:true,hatch:true,style:{color:'#ff00ff',weight:2,fillColor:'#ff00ff',fillOpacity:1},extra:'Área onde as coordenadas do memorial invadem a Ilumina – provável erro de georreferenciamento do memorial.'},
@@ -195,7 +195,7 @@ const layers={};
 const box=document.getElementById('layers');
 box.innerHTML=defs.map((d,i)=>(d.grp&&!(defs[i-1]||{}).grp?'<h2 style="margin:18px 0 6px">Uso do solo · área atual</h2>':'')+`<label class="lay" for="c-${d.id}"><input type="checkbox" id="c-${d.id}" ${d.on?'checked':''}><span class="sw" style="background:${d.sw}"></span><span><b>${d.title}</b><small>${d.sub}</small></span></label>${d.img?'<div class="op"><span>Opacidade</span><input type="range" id="opac" min="0" max="100" value="100" aria-label="Opacidade da foto"></div>':''}`).join('');
 
-Promise.all([fetch('dados/camadas.json?v=4').then(r=>r.json()),fetch('dados/drone_bounds.json?v=4').then(r=>r.json()),fetch('dados/uso_solo.json?v=3').then(r=>r.json())]).then(([data,b,uso])=>{
+Promise.all([fetch('dados/camadas.json?v=5').then(r=>r.json()),fetch('dados/drone_bounds.json?v=4').then(r=>r.json()),fetch('dados/uso_solo.json?v=4').then(r=>r.json())]).then(([data,b,uso])=>{
  for(const d of defs)if(d.k)data[d.id]=uso[d.k];
  IB=L.latLngBounds([b.s,b.w],[b.n,b.e]);const ib=L.latLngBounds([b.s,b.w],[b.n,b.e]);
  for(const d of defs){
