@@ -120,16 +120,16 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
     <div><strong>9.992,7 m²</strong><span>área do memorial (Manacá)</span></div>
     <div><strong>11.484 m²</strong><span>área da tabela (Ilumina)</span></div>
     <div><strong>6.201 m²</strong><span>memorial sobre a Ilumina</span></div>
-    <div><strong>73,7 m</strong><span>deslocamento do memorial (+2,3°)</span></div>
+    <div><strong>75,8 m</strong><span>deslocamento do memorial até a área ocupada</span></div>
    </div>
   </div>
   <div class="sec">
    <h2>Uso do solo · área atual</h2>
    <div class="facts">
-    <div><strong>6.564,6 m²</strong><span>APP da Nascente (raio de 50 m)</span></div>
-    <div><strong>1.324,1 m²</strong><span>APP do Rio (faixa de 30 m)</span></div>
-    <div><strong>2.104,0 m²</strong><span>Área Livre</span></div>
-    <div><strong>9.992,6 m²</strong><span>terreno (localização real)</span></div>
+    <div><strong>6.483,1 m²</strong><span>APP da Nascente (raio de 50 m)</span></div>
+    <div><strong>1.174,2 m²</strong><span>APP do Rio (faixa de 30 m)</span></div>
+    <div><strong>1.829,2 m²</strong><span>Área Livre</span></div>
+    <div><strong>9.486,4 m²</strong><span>terreno (localização real)</span></div>
    </div>
   </div>
   <div class="sec">
@@ -178,16 +178,16 @@ function popup(title,p,extra){let rows='';for(const k in p){if(!(k in NAMES)||p[
 
 const defs=[
  {id:'foto',title:'Foto aérea do drone',sub:'20/11/2026 · 259 m',sw:'linear-gradient(135deg,#3f6b34,#8a6b45)',on:true,img:true},
- {id:'Manaca_ajustado',title:'Localização real da Manacá',sub:'memorial ajustado · 9.992,6 m²',sw:'rgba(255,221,0,.45);outline:2px solid #ffdd00',on:true,style:{color:'#ffdd00',weight:3,fillColor:'#ffdd00',fillOpacity:.28},extra:'Polígono do memorial movido 73,7 m e girado 2,3° para coincidir com a área ocupada.'},
+ {id:'Manaca_ajustado',title:'Localização real da Manacá',sub:'desenho 9.486,4 m² · memorial 9.992,7 m²',sw:'rgba(255,221,0,.45);outline:2px solid #ffdd00',on:true,style:{color:'#ffdd00',weight:3,fillColor:'#ffdd00',fillOpacity:.28},extra:'Polígono do memorial posicionado sobre a área ocupada na foto do drone. A área desenhada (9.486,4 m²) é menor que a do documento (9.992,7 m²): o terreno ocupado não comporta a medida do memorial.'},
  {id:'Alecrim_Dreams',title:'Alecrim Dreams',sub:'sede · 6.866,9 m²',sw:'rgba(255,255,255,.35);outline:2px solid #ffffff',on:true,style:{color:'#ffffff',weight:3,fillColor:'#ffffff',fillOpacity:.15}},
  {id:'Manaca_poligono',title:'Manacá – coordenadas do memorial',sub:'Memorial Descritivo, 1998',sw:'transparent;outline:3px solid #e31a1c',on:true,style:{color:'#e31a1c',weight:3,fill:true,fillOpacity:0}},
  {id:'Ilumina_poligono',title:'Propriedade Ilumina',sub:'tabela de coordenadas · 11.484 m²',sw:'transparent;outline:3px dashed #00ffff',on:true,style:{color:'#00ffff',weight:3,dashArray:'9 6',fill:true,fillOpacity:0}},
  {id:'sobreposicao_Manaca_Ilumina',title:'Sobreposição memorial × Ilumina',sub:'6.201 m²',sw:'repeating-linear-gradient(135deg,#ff00ff 0 2px,rgba(255,0,255,.22) 2px 6px);outline:2px solid #ff00ff',on:true,hatch:true,style:{color:'#ff00ff',weight:2,fillColor:'#ff00ff',fillOpacity:1},extra:'Área onde as coordenadas do memorial invadem a Ilumina – provável erro de georreferenciamento do memorial.'},
  {id:'Manaca_marcos',title:'Marcos M01–M14',sub:'memorial (7 lidos, 7 calculados)',sw:'#e31a1c;border-radius:50%;width:14px;height:14px;margin:0 4px',on:false,pt:'#e31a1c'},
  {id:'Ilumina_vertices',title:'Vértices V01–V11',sub:'tabela da Ilumina',sw:'#00ffff;border-radius:50%;width:14px;height:14px;margin:0 4px',on:false,pt:'#00b8c4'},
- {id:'u_app_nascente',k:'app_nascente',grp:'uso',title:'APP da Nascente',sub:'raio de 50 m · 6.564,6 m²',sw:'rgba(235,240,120,.7);outline:2px solid #c9c227',on:false,style:{color:'#c9c227',weight:1.5,fillColor:'#ebf078',fillOpacity:.5},extra:'Área de preservação permanente no entorno da nascente: raio de 50 m (Lei 12.651/2012, art. 4º, IV), recortado pelo terreno.'},
- {id:'u_app_rio',k:'app_rio',grp:'uso',title:'APP do Rio',sub:'faixa de 30 m · 1.324,1 m²',sw:'rgba(120,180,230,.7);outline:2px solid #4a90c8',on:false,style:{color:'#4a90c8',weight:1.5,fillColor:'#78b4e6',fillOpacity:.5},extra:"Faixa de 30 m ao longo do curso d'água (Lei 12.651/2012, art. 4º, I, a), sem a parte que já é APP da nascente."},
- {id:'u_area_livre',k:'area_livre',grp:'uso',title:'Área Livre',sub:'2.104,0 m²',sw:'rgba(240,150,170,.7);outline:2px solid #d46a85',on:false,style:{color:'#d46a85',weight:1.5,fillColor:'#f096aa',fillOpacity:.45},extra:'Parte do terreno fora das áreas de preservação permanente.'},
+ {id:'u_app_nascente',k:'app_nascente',grp:'uso',title:'APP da Nascente',sub:'raio de 50 m · 6.483,1 m²',sw:'rgba(235,240,120,.7);outline:2px solid #c9c227',on:false,style:{color:'#c9c227',weight:1.5,fillColor:'#ebf078',fillOpacity:.5},extra:'Área de preservação permanente no entorno da nascente: raio de 50 m (Lei 12.651/2012, art. 4º, IV), recortado pelo terreno.'},
+ {id:'u_app_rio',k:'app_rio',grp:'uso',title:'APP do Rio',sub:'faixa de 30 m · 1.174,2 m²',sw:'rgba(120,180,230,.7);outline:2px solid #4a90c8',on:false,style:{color:'#4a90c8',weight:1.5,fillColor:'#78b4e6',fillOpacity:.5},extra:"Faixa de 30 m ao longo do curso d'água (Lei 12.651/2012, art. 4º, I, a), sem a parte que já é APP da nascente."},
+ {id:'u_area_livre',k:'area_livre',grp:'uso',title:'Área Livre',sub:'1.829,2 m²',sw:'rgba(240,150,170,.7);outline:2px solid #d46a85',on:false,style:{color:'#d46a85',weight:1.5,fillColor:'#f096aa',fillOpacity:.45},extra:'Parte do terreno fora das áreas de preservação permanente.'},
  {id:'u_rio',k:'rio',grp:'uso',title:"Curso d'água",sub:'traçado de campo',sw:'transparent;border-top:3px dashed #1f78b4;height:0;margin-top:8px',on:false,style:{color:'#1f78b4',weight:3,dashArray:'8 6'}},
  {id:'u_nascente',k:'nascente',grp:'uso',title:'Nascente principal',sub:'ponto de campo',sw:'#3f6fb5;border-radius:50%;width:14px;height:14px;margin:0 4px',on:false,pt:'#3f6fb5'}
 ];
@@ -195,7 +195,7 @@ const layers={};
 const box=document.getElementById('layers');
 box.innerHTML=defs.map((d,i)=>(d.grp&&!(defs[i-1]||{}).grp?'<h2 style="margin:18px 0 6px">Uso do solo · área atual</h2>':'')+`<label class="lay" for="c-${d.id}"><input type="checkbox" id="c-${d.id}" ${d.on?'checked':''}><span class="sw" style="background:${d.sw}"></span><span><b>${d.title}</b><small>${d.sub}</small></span></label>${d.img?'<div class="op"><span>Opacidade</span><input type="range" id="opac" min="0" max="100" value="100" aria-label="Opacidade da foto"></div>':''}`).join('');
 
-Promise.all([fetch('dados/camadas.json?v=5').then(r=>r.json()),fetch('dados/drone_bounds.json?v=4').then(r=>r.json()),fetch('dados/uso_solo.json?v=4').then(r=>r.json())]).then(([data,b,uso])=>{
+Promise.all([fetch('dados/camadas.json?v=6').then(r=>r.json()),fetch('dados/drone_bounds.json?v=4').then(r=>r.json()),fetch('dados/uso_solo.json?v=5').then(r=>r.json())]).then(([data,b,uso])=>{
  for(const d of defs)if(d.k)data[d.id]=uso[d.k];
  IB=L.latLngBounds([b.s,b.w],[b.n,b.e]);const ib=L.latLngBounds([b.s,b.w],[b.n,b.e]);
  for(const d of defs){
@@ -237,7 +237,7 @@ function applyView(name){const v=VIEWS[name];if(!v)return;for(const d of defs)se
  const g=(v.fit||v.on.filter(i=>i!=='foto')).map(i=>layers[i]).filter(Boolean);
  if(g.length)map.fitBounds(L.featureGroup(g).getBounds(),{padding:[30,30]});else map.fitBounds(prop,{padding:[30,30]});
  order()}
-function applyHash(){const h=location.hash.slice(1);if(h==='historico'){openTL();return}if(VIEWS[h])applyView(h)}
+function applyHash(){const h=location.hash.slice(1);if(h==='historico'){openTL();return}if(VIEWS[h]){if(!tl.hidden)closeTL();applyView(h)}}
 document.getElementById('vuso').addEventListener('click',()=>applyView('uso'));
 document.getElementById('vdoc').addEventListener('click',()=>applyView('sobreposicao'));
 function order(){for(const id of ['u_area_livre','u_app_rio','u_app_nascente','Alecrim_Dreams','Manaca_ajustado','Ilumina_poligono','Manaca_poligono','sobreposicao_Manaca_Ilumina','u_rio','u_nascente'])if(layers[id]&&map.hasLayer(layers[id]))layers[id].bringToFront()}
