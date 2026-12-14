@@ -240,10 +240,22 @@ function order(){for(const id of ['u_area_livre','u_app_rio','u_app_nascente','M
 let IB=null;
 const WB='https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/{r}/{z}/{y}/{x}';
 const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const GEB=[[-15.728369704723617,-47.831755578517914],[-15.722431522270515,-47.824245393276215]];
 const HIST=[
- {d:'2012-05-07',r:'10',nz:17,src:'Esri Wayback · Vantor (WorldView-2)'},
+ {d:'2002-05',img:'assets/historico/2002-05.webp',src:'Google Earth · imagem de satélite'},
+ {d:'2003-09',img:'assets/historico/2003-09.webp',src:'Google Earth · imagem de satélite'},
+ {d:'2004-08',img:'assets/historico/2004-08.webp',src:'Google Earth · imagem de satélite'},
+ {d:'2008-10',img:'assets/historico/2008-10.webp',src:'Google Earth · imagem de satélite'},
+ {d:'2009-08',img:'assets/historico/2009-08.webp',src:'Google Earth · imagem de satélite'},
+ {d:'2010-04',img:'assets/historico/2010-04.webp',src:'Google Earth · imagem de satélite'},
+ {d:'2011-08',img:'assets/historico/2011-08.webp',src:'Google Earth · imagem de satélite'},
+ {d:'2012-06',img:'assets/historico/2012-06.webp',src:'Google Earth · imagem de satélite'},
+ {d:'2013-10',img:'assets/historico/2013-10.webp',src:'Google Earth · imagem de satélite'},
+ {d:'2014-12',img:'assets/historico/2014-12.webp',src:'Google Earth · imagem de satélite'},
+ {d:'2016-05',img:'assets/historico/2016-05.webp',src:'Google Earth · imagem de satélite'},
+ {d:'2017-06',img:'assets/historico/2017-06.webp',src:'Google Earth · imagem de satélite'},
+ {d:'2018-10',img:'assets/historico/2018-10.webp',src:'Google Earth · imagem de satélite'},
  {d:'2015-09-07',r:'1052',src:'Esri Wayback · Vantor (WorldView-3)'},
- {d:'2018-06-16',r:'4756',src:'Esri Wayback · Vantor (WorldView-3)'},
  {d:'2020-05-29',r:'29260',src:'Esri Wayback · Vantor (GeoEye-1)'},
  {d:'2022-04-23',r:'17825',src:'Esri Wayback · Vantor (WorldView-3)'},
  {d:'2023-05-16',r:'17632',src:'Esri Wayback · Vantor (WorldView-2)'},
@@ -255,7 +267,7 @@ map.createPane('histA').style.zIndex=300;map.createPane('histB').style.zIndex=30
 const pA=map.getPane('histA'),pB=map.getPane('histB');pA.style.pointerEvents=pB.style.pointerEvents='none';
 function mk(h,pane){
  if(h.drone)return IB?L.imageOverlay('assets/drone_0899.webp',IB,{pane}):null;
- if(h.img)return L.imageOverlay(h.img,h.bounds,{pane,attribution:h.attr||''});
+ if(h.img)return L.imageOverlay(h.img,GEB,{pane,attribution:'Imagens históricas: Google Earth'});
  return L.tileLayer(WB.replace('{r}',h.r),{pane,maxZoom:22,maxNativeZoom:h.nz||19,attribution:'Imagens históricas: Esri World Imagery Wayback, Vantor'});
 }
 const tl=document.getElementById('tl'),tlC=document.getElementById('tlC'),tlT=document.getElementById('tlT'),tlS=document.getElementById('tlS'),
@@ -290,7 +302,8 @@ sw.addEventListener('pointermove',e=>{if(!sw.hasPointerCapture(e.pointerId))retu
 sw.addEventListener('pointerup',e=>{sw.releasePointerCapture(e.pointerId);map.dragging.enable()});
 let prevOn=null;
 function openTL(){
- if(!tl.hidden)return;tl.hidden=false;xy.style.display='none';
+ if(!tl.hidden)return;tl.hidden=false;
+ HIST.forEach(h=>{if(h.img&&!h.pre){h.pre=new Image();h.pre.src=h.img}});xy.style.display='none';
  prevOn=defs.map(d=>[d.id,document.getElementById('c-'+d.id).checked]);
  for(const d of defs)setOn(d.id,d.id==='Manaca_ajustado');
  if(layers.Manaca_ajustado)layers.Manaca_ajustado.setStyle({fillOpacity:0});
