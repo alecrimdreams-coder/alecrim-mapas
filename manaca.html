@@ -240,22 +240,25 @@ function order(){for(const id of ['u_area_livre','u_app_rio','u_app_nascente','M
 let IB=null;
 const WB='https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/{r}/{z}/{y}/{x}';
 const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
-const GEB=[[-15.728369704723617,-47.831755578517914],[-15.722431522270515,-47.824245393276215]];
+const GEB=L.latLngBounds([-15.7283644,-47.831733],[-15.7224355,-47.824267]);
 const HIST=[
- {d:'2002-05',img:'assets/historico/2002-05.webp',src:'Google Earth · imagem de satélite'},
- {d:'2003-09',img:'assets/historico/2003-09.webp',src:'Google Earth · imagem de satélite'},
- {d:'2004-08',img:'assets/historico/2004-08.webp',src:'Google Earth · imagem de satélite'},
- {d:'2008-10',img:'assets/historico/2008-10.webp',src:'Google Earth · imagem de satélite'},
- {d:'2009-08',img:'assets/historico/2009-08.webp',src:'Google Earth · imagem de satélite'},
- {d:'2010-04',img:'assets/historico/2010-04.webp',src:'Google Earth · imagem de satélite'},
- {d:'2011-08',img:'assets/historico/2011-08.webp',src:'Google Earth · imagem de satélite'},
- {d:'2012-06',img:'assets/historico/2012-06.webp',src:'Google Earth · imagem de satélite'},
- {d:'2013-10',img:'assets/historico/2013-10.webp',src:'Google Earth · imagem de satélite'},
- {d:'2014-12',img:'assets/historico/2014-12.webp',src:'Google Earth · imagem de satélite'},
- {d:'2016-05',img:'assets/historico/2016-05.webp',src:'Google Earth · imagem de satélite'},
- {d:'2017-06',img:'assets/historico/2017-06.webp',src:'Google Earth · imagem de satélite'},
- {d:'2018-10',img:'assets/historico/2018-10.webp',src:'Google Earth · imagem de satélite'},
- {d:'2015-09-07',r:'1052',src:'Esri Wayback · Vantor (WorldView-3)'},
+ {d:'2002-05',t:'2002-05',src:'Google Earth · imagem de satélite'},
+ {d:'2003-09',t:'2003-09',src:'Google Earth · imagem de satélite'},
+ {d:'2004-08',t:'2004-08',src:'Google Earth · imagem de satélite'},
+ {d:'2008-10',t:'2008-10',src:'Google Earth · imagem de satélite'},
+ {d:'2009-08',t:'2009-08',src:'Google Earth · imagem de satélite'},
+ {d:'2010-04',t:'2010-04',src:'Google Earth · imagem de satélite'},
+ {d:'2011-08',t:'2011-08',src:'Google Earth · imagem de satélite'},
+ {d:'2012-06',t:'2012-06',src:'Google Earth · imagem de satélite'},
+ {d:'2013-10',t:'2013-10',src:'Google Earth · imagem de satélite'},
+ {d:'2014-12',t:'2014-12',src:'Google Earth · imagem de satélite'},
+ {d:'2015-07',t:'2015-07',src:'Google Earth · imagem de satélite'},
+ {d:'2016-05',t:'2016-05',src:'Google Earth · imagem de satélite'},
+ {d:'2017-06',t:'2017-06',src:'Google Earth · imagem de satélite'},
+ {d:'2018-10',t:'2018-10',src:'Google Earth · imagem de satélite'},
+ {d:'2019-07',t:'2019-07',src:'Google Earth · imagem de satélite'},
+ {d:'2021-08',t:'2021-08',src:'Google Earth · imagem de satélite'},
+ {d:'2024-02',t:'2024-02',src:'Google Earth · imagem de satélite'},
  {d:'2020-05-29',r:'29260',src:'Esri Wayback · Vantor (GeoEye-1)'},
  {d:'2022-04-23',r:'17825',src:'Esri Wayback · Vantor (WorldView-3)'},
  {d:'2023-05-16',r:'17632',src:'Esri Wayback · Vantor (WorldView-2)'},
@@ -267,7 +270,7 @@ map.createPane('histA').style.zIndex=300;map.createPane('histB').style.zIndex=30
 const pA=map.getPane('histA'),pB=map.getPane('histB');pA.style.pointerEvents=pB.style.pointerEvents='none';
 function mk(h,pane){
  if(h.drone)return IB?L.imageOverlay('assets/drone_0899.webp',IB,{pane}):null;
- if(h.img)return L.imageOverlay(h.img,GEB,{pane,attribution:'Imagens históricas: Google Earth'});
+ if(h.t)return L.tileLayer('assets/historico/'+h.t+'/{z}/{x}/{y}.webp?v=3',{pane,bounds:GEB,minNativeZoom:16,maxNativeZoom:20,maxZoom:22,attribution:'Imagens históricas: Google Earth'});
  return L.tileLayer(WB.replace('{r}',h.r),{pane,maxZoom:22,maxNativeZoom:h.nz||19,attribution:'Imagens históricas: Esri World Imagery Wayback, Vantor'});
 }
 const tl=document.getElementById('tl'),tlC=document.getElementById('tlC'),tlT=document.getElementById('tlT'),tlS=document.getElementById('tlS'),
@@ -276,7 +279,10 @@ const tl=document.getElementById('tl'),tlC=document.getElementById('tlC'),tlT=do
 let iA=HIST.length-1,iB=HIST.length-1,LA=null,LB=null,cmp=false,ratio=.5,timer=null;
 tlC.innerHTML=HIST.map((h,i)=>`<button class="chip" data-i="${i}">${h.d.slice(0,4)}</button>`).join('');
 tlB.innerHTML=HIST.map((h,i)=>`<option value="${i}">${tlab(h)}</option>`).join('');
-function setA(i){iA=i;if(LA)map.removeLayer(LA);LA=mk(HIST[i],'histA');if(LA)LA.addTo(map);
+let oldA=[];
+function dropOld(){oldA.forEach(l=>map.removeLayer(l));oldA=[]}
+function setA(i){iA=i;if(LA)oldA.push(LA);LA=mk(HIST[i],'histA');
+ if(LA){LA.addTo(map);const me=LA;if(me.isLoading&&me.isLoading())me.once('load',()=>{if(LA===me)dropOld()});else dropOld();setTimeout(()=>{if(LA===me)dropOld()},4000)}else dropOld();
  tlT.textContent=tlab(HIST[i]);tlS.textContent=HIST[i].src;
  [...tlC.children].forEach((c,k)=>c.classList.toggle('on',k===i));swA.textContent=tlab(HIST[i]);clip()}
 function setB(i){iB=i;if(LB)map.removeLayer(LB);LB=cmp?mk(HIST[i],'histB'):null;if(LB)LB.addTo(map);swB.textContent=tlab(HIST[i]);clip()}
@@ -302,8 +308,7 @@ sw.addEventListener('pointermove',e=>{if(!sw.hasPointerCapture(e.pointerId))retu
 sw.addEventListener('pointerup',e=>{sw.releasePointerCapture(e.pointerId);map.dragging.enable()});
 let prevOn=null;
 function openTL(){
- if(!tl.hidden)return;tl.hidden=false;
- HIST.forEach(h=>{if(h.img&&!h.pre){h.pre=new Image();h.pre.src=h.img}});xy.style.display='none';
+ if(!tl.hidden)return;tl.hidden=false;xy.style.display='none';
  prevOn=defs.map(d=>[d.id,document.getElementById('c-'+d.id).checked]);
  for(const d of defs)setOn(d.id,d.id==='Manaca_ajustado');
  if(layers.Manaca_ajustado)layers.Manaca_ajustado.setStyle({fillOpacity:0});
@@ -311,7 +316,7 @@ function openTL(){
  map.setView([-15.7254,-47.8280],map.getSize().x<700?17:18);
 }
 function closeTL(){tl.hidden=true;xy.style.display='';stop();cmp=false;tlK.checked=false;tlB.disabled=true;
- if(LA)map.removeLayer(LA);if(LB)map.removeLayer(LB);LA=LB=null;clip();
+ if(LA)map.removeLayer(LA);if(LB)map.removeLayer(LB);dropOld();LA=LB=null;clip();
  if(layers.Manaca_ajustado)layers.Manaca_ajustado.setStyle({fillOpacity:.28});
  if(prevOn)for(const [id,on] of prevOn)setOn(id,on)}
 document.getElementById('hist').addEventListener('click',()=>{openTL();panel.classList.remove('open')});
